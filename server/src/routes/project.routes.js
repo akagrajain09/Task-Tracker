@@ -6,6 +6,8 @@ import {
   updateProject,
   archiveProject,
   restoreProject,
+  addMember,
+  removeMember,
 } from '../controllers/project.controller.js';
 import { requireAuth, requireManager } from '../middleware/auth.js';
 
@@ -20,5 +22,8 @@ router.post('/', requireManager, createProject);
 router.patch('/:id', requireManager, updateProject);
 router.post('/:id/archive', requireManager, archiveProject);
 router.post('/:id/restore', requireManager, restoreProject);
+
+router.post('/:id/members', requireManager, addMember);
+router.delete('/:id/members/:userId', requireManager, removeMember);
 
 export default router;

@@ -63,3 +63,25 @@ export async function restoreProject(req, res) {
   await project.save();
   res.json(project);
 }
+
+export async function addMember(req, res) {
+  const project = await getVisibleProject(req.user, req.params.id);
+  const user = await User.findById(req.body.userId);
+  if (!user) throw badRequest('User not found');
+
+  if (!project.members.some((id) => id.equals(user._id))) {
+    project.members.push(user._id);
+    await project.save();
+  }
+  res.json(project);
+}
+
+export async function removeMember(req, res) {
+  const project = await getVisibleProject(req.user, req.params.id);
+  const { userId } = req.params;
+  if (project.owner.equals(userId)) throw badRequest('The project owner cannot be removed');
+
+  project.members = project.members.filter((id) => !id.equals(userId));
+  await project.save();
+  res.json(project);
+}
