@@ -31,3 +31,7 @@ export function logout(req, res) {
   clearAuthCookie(res);
   res.json({ ok: true });
 }
+
+export function me(req, res) {
+  res.json(req.user);
+}

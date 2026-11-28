@@ -10,7 +10,7 @@ const cookieOptions = {
 };
 
 export function setAuthCookie(res, user) {
-  const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
+  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
     expiresIn: '7d',
   });
   res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: SEVEN_DAYS });
