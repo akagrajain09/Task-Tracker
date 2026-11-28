@@ -9,6 +9,7 @@ import {
   addMember,
   removeMember,
 } from '../controllers/project.controller.js';
+import { listProjectTasks, createTask } from '../controllers/task.controller.js';
 import { requireAuth, requireManager } from '../middleware/auth.js';
 
 const router = Router();
@@ -17,6 +18,9 @@ router.use(requireAuth);
 
 router.get('/', listProjects);
 router.get('/:id', getProject);
+
+router.get('/:id/tasks', listProjectTasks);
+router.post('/:id/tasks', createTask);
 
 router.post('/', requireManager, createProject);
 router.patch('/:id', requireManager, updateProject);
