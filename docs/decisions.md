@@ -1,11 +1,27 @@
 # Decisions
 
-## Decision 1 — Frontend reaches the API through a same-origin `/api` proxy
+### Decision 1 — Using `/api` Proxy
 
-- **Chose:** The React app always calls relative `/api/...` URLs. In development Vite proxies `/api` to
-  `localhost:5000`. In production a Vercel rewrite forwards `/api/*` to the Render server.
-- **Rejected:** Calling the Render URL directly from the browser with CORS enabled.
-- **Why:** I want the login token in an httpOnly cookie (Decision 2). Render (`onrender.com`) and Vercel
-  (`vercel.app`) are different sites, so a cookie set by Render would be a third-party cookie, which
-  Safari already blocks. Through the proxy the browser only ever talks to one origin, so the cookie is
-  first-party, `SameSite=Lax` works, and I don't need the `cors` package at all.
+**Chose:** The frontend uses `/api` URLs. Vite handles them in development, and Vercel forwards them to Render in production.
+
+**Rejected:** Calling the Render backend directly from the browser.
+
+**Why:** It keeps frontend and backend communication on the same origin and makes cookie-based login easier without CORS issues.
+
+### Decision 2 — JWT in Cookies
+
+**Chose:** Store the JWT in an `httpOnly` cookie with a 7-day expiry.
+
+**Rejected:** Storing the token in `localStorage` or using server-side sessions.
+
+**Why:** JavaScript cannot directly read an `httpOnly` cookie, making it safer than localStorage.
+
+**Trade-off:** A stolen token can remain valid until it expires. Adding token revocation would improve security.
+
+### Decision 3 — Only Members Can Register
+
+**Chose:** Public registration always creates a member account. Manager accounts are created separately using a seed script.
+
+**Rejected:** Allowing users to select their role during registration.
+
+**Why:** Users should not be able to create manager accounts themselves. The server controls user roles for security.
