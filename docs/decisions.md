@@ -34,6 +34,24 @@
 
 **Why:** It is simple to manage. Restoring a project only requires changing the flag, and its tasks remain connected.
 
-Also, if a member tries to access a project they are not part of, the server returns a 404 error instead of 403.
+If a member tries to access a project they are not part of, the server returns a 404 error instead of 403.
 
 **Why:** This prevents members from checking whether other clients' projects exist.
+
+### Decision 5 — One Collection for Activities and Comments
+
+**Chose:** Store all timeline events, including comments, in one `activities` collection. Records cannot be edited or deleted through the application.
+
+**Rejected:** Creating a separate comments collection or storing all activities inside each task.
+
+**Why:** Comments are also part of the timeline, so keeping everything in one collection makes it easier to display in order.
+
+**Limitation:** Direct database access can still change records. Database-level restrictions can improve this later.
+
+### Decision 6 — Store Timeline Values as Text
+
+**Chose:** Store old and new values as readable text when a change happens. For example, dates, priority values, and task titles.
+
+**Rejected:** Storing only IDs and finding their values later.
+
+**Why:** This keeps the history accurate even if a task is renamed or deleted later. It also makes the timeline easier to read.

@@ -1,5 +1,6 @@
 import Task from '../models/Task.js';
 import Project from '../models/Project.js';
+import Activity from '../models/Activity.js';
 import { canSeeProject } from './access.js';
 import { badRequest, notFound } from '../utils/httpError.js';
 
@@ -24,4 +25,44 @@ export async function checkBlockers(projectId, blockerIds = [], taskId = null) {
     throw badRequest('That would create a loop: a blocking task is already blocked by this task');
   }
   return ids;
+}
+
+export function logActivity(task, actor, data) {
+  return Activity.create({ task: task._id, project: task.project, actor: actor._id, ...data });
+}
+
+async function displayValue(field, value) {
+  if (value === null || value === undefined || value === '') return null;
+  if (field === 'dueDate') return new Date(value).toISOString().slice(0, 10);
+  if (field === 'blockedBy') {
+    if (value.length === 0) return null;
+    const tasks = await Task.find({ _id: { $in: value } }).select('title');
+    return tasks.map((t) => t.title).join(', ');
+  }
+  return String(value);
+}
+
+export const EDITABLE_FIELDS = ['title', 'description', 'priority', 'dueDate', 'blockedBy'];
+
+export async function updateTaskFields(task, changes, actor) {
+  const log = [];
+
+  for (const field of EDITABLE_FIELDS) {
+    if (changes[field] === undefined) continue;
+
+    let value = changes[field];
+    if (field === 'blockedBy') value = await checkBlockers(task.project, value, task._id);
+    if (field === 'dueDate') value = value || null;
+
+    const from = await displayValue(field, task[field]);
+    const to = await displayValue(field, value);
+    if (from === to) continue;
+
+    task[field] = value;
+    log.push({ type: 'field_change', field, from, to });
+  }
+
+  await task.save();
+  for (const entry of log) await logActivity(task, actor, entry);
+  return task;
 }

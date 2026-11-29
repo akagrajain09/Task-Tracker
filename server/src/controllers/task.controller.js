@@ -1,9 +1,13 @@
 import Task from '../models/Task.js';
+import Activity from '../models/Activity.js';
 import { badRequest } from '../utils/httpError.js';
 import { getVisibleProject } from '../services/access.js';
-import { getVisibleTask, checkBlockers } from '../services/taskService.js';
-
-const EDITABLE = ['title', 'description', 'priority', 'dueDate', 'blockedBy'];
+import {
+  getVisibleTask,
+  checkBlockers,
+  updateTaskFields,
+  logActivity,
+} from '../services/taskService.js';
 
 export async function listProjectTasks(req, res) {
   const project = await getVisibleProject(req.user, req.params.id);
@@ -27,6 +31,7 @@ export async function createTask(req, res) {
     blockedBy,
     createdBy: req.user._id,
   });
+  await logActivity(task, req.user, { type: 'created' });
   res.status(201).json(task);
 }
 
@@ -42,19 +47,7 @@ export async function getTask(req, res) {
 
 export async function updateTask(req, res) {
   const { task } = await getVisibleTask(req.user, req.params.id);
-
-  for (const field of EDITABLE) {
-    if (req.body[field] === undefined) continue;
-    if (field === 'blockedBy') {
-      task.blockedBy = await checkBlockers(task.project, req.body.blockedBy, task._id);
-    } else if (field === 'dueDate') {
-      task.dueDate = req.body.dueDate || null;
-    } else {
-      task[field] = req.body[field];
-    }
-  }
-
-  await task.save();
+  await updateTaskFields(task, req.body, req.user);
   res.json(task);
 }
 
@@ -63,4 +56,22 @@ export async function deleteTask(req, res) {
   await Task.updateMany({ blockedBy: task._id }, { $pull: { blockedBy: task._id } });
   await task.deleteOne();
   res.json({ ok: true });
+}
+
+export async function getTimeline(req, res) {
+  const { task } = await getVisibleTask(req.user, req.params.id);
+  const entries = await Activity.find({ task: task._id })
+    .sort('createdAt')
+    .populate('actor', 'name')
+    .populate('user', 'name');
+  res.json(entries);
+}
+
+export async function addComment(req, res) {
+  const { task } = await getVisibleTask(req.user, req.params.id);
+  const text = (req.body.text || '').trim();
+  if (!text) throw badRequest('Comment cannot be empty');
+
+  const entry = await logActivity(task, req.user, { type: 'comment', text });
+  res.status(201).json(entry);
 }
