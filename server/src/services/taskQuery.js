@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { visibleProjectIds } from './access.js';
 import { STATUS_LABELS } from './taskStatus.js';
 import { PRIORITIES } from '../models/Task.js';
+import { overdueFilter } from '../utils/dates.js';
 
 const SORT_FIELDS = { dueDate: 'dueDate', priority: 'priorityRank', updatedAt: 'updatedAt' };
 
@@ -33,7 +34,7 @@ export async function buildTaskFilter(user, query) {
     conditions.push(isId(assignee) ? { assignees: assignee } : MATCH_NOTHING);
   }
   if (query.overdue === 'true') {
-    conditions.push({ dueDate: { $lt: new Date() }, status: { $ne: 'done' } });
+    conditions.push(overdueFilter());
   }
 
   return { $and: conditions };

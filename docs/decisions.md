@@ -1,94 +1,116 @@
 # Decisions
 
-### Decision 1 — Using `/api` Proxy
+### Decision 1 — Use one `/api` URL for frontend and backend
 
-**Chose:** The frontend uses `/api` URLs. Vite forwards requests to the backend during development, and Vercel forwards them to Render in production.
+**Chose:** The React app always calls `/api/...`. In development, Vite sends requests to the local backend. In production, Vercel forwards them to the Render backend.
 
-**Rejected:** Calling the Render backend directly from the browser.
+**Rejected:** Calling the Render URL directly from the browser.
 
-**Why:** It keeps communication on the same origin and makes cookie-based login easier without CORS issues.
+**Why:** Both frontend and backend work through one origin. This makes cookie-based login easier and avoids cross-origin cookie problems. It also removes the need for the CORS package.
 
-### Decision 2 — JWT in httpOnly Cookies
+### Decision 2 — Store JWT in an httpOnly cookie
 
-**Chose:** Store the JWT (containing the user ID) in an `httpOnly` cookie with a 7-day expiry.
+**Chose:** After login, the server creates a JWT containing the user ID. It expires after 7 days and is stored in an httpOnly cookie. The browser sends it automatically.
 
-**Rejected:** Storing the token in `localStorage` or using server-side sessions.
+**Rejected:** Storing the token in localStorage or using server-side sessions.
 
-**Why:** JavaScript cannot directly read an `httpOnly` cookie, making it safer than localStorage.
+**Why:** JavaScript cannot directly read an httpOnly cookie, making it safer than localStorage. Server-side sessions would also need extra storage in MongoDB.
 
-**Trade-off:** A stolen token remains valid until it expires. Token revocation can be added later.
+**Trade-off:** A JWT cannot be cancelled before it expires. If someone steals it, it can remain valid for up to 7 days. A token blacklist or shorter expiry with refresh tokens could improve this later.
 
-### Decision 3 — Only Members Can Register
+### Decision 3 — Public registration creates only members
 
-**Chose:** Public registration always creates a member account. Manager accounts are created using a seed script.
+**Chose:** The registration API always creates a member. Manager accounts are created through a seed script.
 
 **Rejected:** Allowing users to select their role during registration.
 
-**Why:** Users should not be able to create manager accounts themselves. The server controls user roles for security.
+**Why:** Users should not be able to make themselves managers. The server controls the role and ignores any role sent by the frontend.
 
-### Decision 4 — Archive Using a Flag
+### Decision 4 — Archive projects using a flag
 
-**Chose:** Use an `archived` field in the project. Archived projects are hidden from normal lists and can be viewed using `?archived=true`.
+**Chose:** Use an `archived` field in the project. Normal lists hide archived projects, while `?archived=true` shows them. If a member tries to access a project they don't belong to, return a 404 error.
 
-**Rejected:** Moving archived projects to separate collections or using a separate deletion system.
+**Rejected:** Moving archived projects to separate collections, using a `deletedAt` field, or returning 403 for hidden projects.
 
-**Why:** It is simple to manage. Restoring a project only requires changing the flag, and its tasks remain connected.
+**Why:** A single flag makes archiving and restoring simple. Tasks can keep using the same project ID. Returning 404 also prevents users from checking whether another client's project exists.
 
-If a member tries to access a project they are not part of, the server returns a 404 error instead of 403.
+### Decision 5 — Store comments and activity in one collection
 
-**Why:** This prevents members from checking whether other clients' projects exist.
-
-### Decision 5 — One Collection for Activities and Comments
-
-**Chose:** Store all timeline events, including comments, in one `activities` collection. Records cannot be edited or deleted through the application.
+**Chose:** Store all events, including task creation, updates, assignments and comments, in one `activities` collection. The application prevents updates and deletions through model hooks and does not provide edit or delete API routes.
 
 **Rejected:** Creating a separate comments collection or storing all activities inside each task.
 
-**Why:** Comments are also part of the timeline, so keeping everything in one collection makes it easier to display in order.
+**Why:** Comments are also part of the timeline, so one collection makes it easy to show everything in date order. Storing activities inside tasks could make task documents too large.
 
-**Limitation:** Direct database access can still change records. Database-level restrictions can improve this later.
+**Limitation:** This protection works at the application level. Someone with direct database access could still change records. Database-level insert-only permissions would provide stronger protection.
 
-### Decision 6 — Store Timeline Values as Text
+### Decision 6 — Store timeline values as readable text
 
-**Chose:** Store old and new values as readable text when a change happens, such as dates, priority values, and task titles.
+**Chose:** Store the old and new values as readable text when a change happens. For example, store a blocker task's title instead of its ID.
 
-**Rejected:** Storing only IDs and finding their values later.
+**Rejected:** Storing only IDs and finding the latest values when displaying the timeline.
 
-**Why:** This keeps the history accurate even if a task is renamed or deleted later. It also makes the timeline easier to read.
+**Why:** The timeline should show what was true at the time of the change. If a task is renamed or deleted later, its old history should remain unchanged.
 
-### Decision 7 — Keep Task Status Rules in One Place
+### Decision 7 — Keep task status rules in one place
 
-**Chose:** Use `services/taskStatus.js` to define allowed status changes. Both single-task and bulk updates use the same rules. The API also sends allowed moves to the frontend.
+**Chose:** Store all allowed status changes in `services/taskStatus.js`. Use one function, `transitionError()`, to check whether a status change is allowed. Both normal updates and bulk actions use the same rules. The task API also returns `allowedMoves` for the frontend.
 
-**Rejected:** Keeping status checks in different controllers or using a separate state-machine library.
+**Rejected:** Allowing normal task updates to change status directly or spreading status rules across different controllers.
 
-**Why:** All status rules stay in one place, making them easier to understand and maintain.
+**Why:** One common place makes the rules easier to manage and prevents users from bypassing them.
 
 **Additional decisions:**
-- Reopening a task moves it to In Progress instead of Backlog.
+- Reopening a task changes its status to In Progress, not Backlog.
 - Backward status changes, such as In Review to In Progress, are not allowed.
-- Done is not shown as an option if a blocking task is unfinished.
+- The Done option is hidden while a blocking task is unfinished.
 
-### Decision 8 — Simple Text Search Using Regex
+### Decision 8 — Use regex for task search
 
-**Chose:** Use a case-insensitive regex to search task titles and descriptions. Special characters are escaped, so searches work with exact text. Results are filtered, sorted and paginated.
+**Chose:** Use `?q=` to search task titles and descriptions with a case-insensitive regex. Escape user input so special characters are searched as normal text. Combine search with other filters and use sorting and pagination.
 
-**Rejected:** Using MongoDB text search or Atlas Search.
+**Rejected:** MongoDB `$text` search and Atlas Search.
 
-**Why:** Regex can find partial words. For example, searching `home` can find `homepage`. It is simple and works well for this project's size.
+**Why:** Users should be able to search partial words. For example, searching `home` should also find `homepage`. `$text` search may not work well for this.
 
-**Additional decision:** Use `_id` as a tie-breaker when sorting tasks. This keeps pagination consistent and prevents tasks from moving between pages.
+**Additional decision:** Use `_id` as a sorting tie-breaker. This prevents tasks with the same due date from moving between pages unexpectedly.
 
-### Decision 9 — Bulk Actions Process Tasks One by One
+**Trade-off:** Regex search cannot use an index directly, but it searches only tasks that already match the project filter. Atlas Search would be better for a much larger application but needs extra setup.
 
-**Chose:** Process selected tasks one at a time using the same functions as normal task updates. The response shows which tasks succeeded and which failed.
+### Decision 9 — Process bulk actions one task at a time
 
-**Rejected:** Using one database update for all tasks, running them in parallel, or cancelling the entire batch if one task fails.
+**Chose:** The bulk API processes selected tasks one by one. Each task uses the same functions as normal updates. A separate try/catch handles each task, and the response shows successful and failed tasks.
+
+Bulk assignee changes only add or remove one person. They do not replace the full assignee list.
+
+**Rejected:** Using one transaction for all tasks, `updateMany`, or running all tasks in parallel with `Promise.all`.
 
 **Why:**
-- Each task gets its own success or failure result.
-- Normal validation and status rules are followed.
-- Processing one by one avoids issues with dependent tasks.
-- Adding or removing an assignee is safer than replacing the complete assignee list.
+- One failed task should not stop the entire bulk action.
+- `updateMany` could skip status rules, membership checks and activity history.
+- Processing tasks one by one keeps dependency checks in the correct order.
+- Adding or removing an assignee avoids accidentally removing other assigned people.
 
-**Additional decision:** Bulk actions are limited to 100 tasks to keep processing manageable.
+**Limit:** A maximum of 100 tasks can be processed at once to keep the number of database queries manageable.
+
+### Decision 10 — Use consistent date calculations for the dashboard
+
+**Chose:** Use UTC for all date calculations.
+
+- A due date is stored as midnight UTC. A task becomes overdue only when its due date is before today's start and it is not Done.
+- Use one common function, `overdueFilter()` in `utils/dates.js`, for the task list, dashboard and alerts.
+- A week runs from Monday to Sunday.
+- The 8-week chart uses MongoDB `$dateTrunc` to group completed tasks by week. Empty weeks are also shown with a value of zero.
+- "Due This Week" counts open tasks due from today until Sunday.
+
+**Rejected:** Comparing due dates with the current time, using the viewer's local timezone, or counting the entire Monday-to-Sunday period for "Due This Week".
+
+**Why:** A task due today should not become overdue at the start of that day. Using local time could also show different dashboard numbers to different users.
+
+UTC keeps calculations consistent, although a task becomes overdue at 5:30 AM IST instead of midnight.
+
+Counting only from today in "Due This Week" also prevents overdue tasks from being counted twice.
+
+**Additional decisions:**
+- A task with two assignees is counted once for each person in the assignee chart.
+- Tasks without an assignee appear in a separate **Unassigned** row.
