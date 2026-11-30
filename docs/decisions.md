@@ -114,3 +114,22 @@ Counting only from today in "Due This Week" also prevents overdue tasks from bei
 **Additional decisions:**
 - A task with two assignees is counted once for each person in the assignee chart.
 - Tasks without an assignee appear in a separate **Unassigned** row.
+
+### Decision 11 — Calculate alerts when needed and store dismissals per user
+
+**Chose:** Do not create a separate `alerts` collection. Alerts are calculated using overdue tasks in active projects that the user can access and has not dismissed.
+
+When a user dismisses an alert, their ID is added to `task.alertDismissedBy`. If the due date changes, this list is cleared so the alert appears again for everyone.
+
+All project members can see overdue task alerts, but only assigned users can dismiss them.
+
+**Rejected:**
+- Creating a separate alerts collection using a scheduled job.
+- Storing the user and due date together for each dismissal.
+- Hiding an alert for everyone when one person dismisses it.
+
+**Why:**
+- A separate alerts collection would need a scheduled job to create alerts and keep them updated when tasks are completed, moved or deleted.
+- Calculating alerts directly from tasks avoids outdated alert records.
+- Clearing the dismissal list whenever the due date changes makes the alert appear again, even if the due date is later changed back to its old value.
+- Dismissals are per user. If one person dismisses an alert, other users should still be able to see it.

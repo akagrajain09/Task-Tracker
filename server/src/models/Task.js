@@ -20,6 +20,7 @@ const taskSchema = new mongoose.Schema(
     blockedBy: [{ type: ObjectId, ref: 'Task' }],
     assignees: [{ type: ObjectId, ref: 'User' }],
     createdBy: { type: ObjectId, ref: 'User' },
+    alertDismissedBy: [{ type: ObjectId, ref: 'User' }],
   },
   { timestamps: true }
 );

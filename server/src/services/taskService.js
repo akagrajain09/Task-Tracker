@@ -63,6 +63,8 @@ export async function updateTaskFields(task, changes, actor) {
 
     task[field] = value;
     log.push({ type: 'field_change', field, from, to });
+
+    if (field === 'dueDate') task.alertDismissedBy = [];
   }
 
   await task.save();
