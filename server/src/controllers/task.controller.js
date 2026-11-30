@@ -7,7 +7,9 @@ import {
   checkBlockers,
   updateTaskFields,
   logActivity,
+  changeStatus,
 } from '../services/taskService.js';
+import { legalMoves } from '../services/taskStatus.js';
 
 export async function listProjectTasks(req, res) {
   const project = await getVisibleProject(req.user, req.params.id);
@@ -42,12 +44,20 @@ export async function getTask(req, res) {
     { path: 'blockedBy', select: 'title status' },
     { path: 'createdBy', select: 'name' },
   ]);
-  res.json(task);
+  const unfinished = task.blockedBy.filter((b) => b.status !== 'done');
+  const moves = legalMoves(task, unfinished);
+  res.json({ ...task.toJSON(), allowedMoves: moves });
 }
 
 export async function updateTask(req, res) {
   const { task } = await getVisibleTask(req.user, req.params.id);
   await updateTaskFields(task, req.body, req.user);
+  res.json(task);
+}
+
+export async function updateStatus(req, res) {
+  const { task } = await getVisibleTask(req.user, req.params.id);
+  await changeStatus(task, req.body.status, req.user);
   res.json(task);
 }
 

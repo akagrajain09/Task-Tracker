@@ -50,8 +50,21 @@ If a member tries to access a project they are not part of, the server returns a
 
 ### Decision 6 — Store Timeline Values as Text
 
-**Chose:** Store old and new values as readable text when a change happens. For example, dates, priority values, and task titles.
+**Chose:** Store old and new values as readable text when a change happens, such as dates, priority values, and task titles.
 
 **Rejected:** Storing only IDs and finding their values later.
 
 **Why:** This keeps the history accurate even if a task is renamed or deleted later. It also makes the timeline easier to read.
+
+### Decision 7 — Keep Task Status Rules in One Place
+
+**Chose:** Use `services/taskStatus.js` to define allowed status changes. Both single-task and bulk updates use the same rules. The API also sends allowed moves to the frontend.
+
+**Rejected:** Keeping status checks in different controllers or using a separate state-machine library.
+
+**Why:** All status rules stay in one place, making them easier to understand and maintain.
+
+**Additional decisions:**
+- Reopening a task moves it to In Progress instead of Backlog.
+- Backward status changes, such as In Review to In Progress, are not allowed.
+- Done is not shown as an option if a blocking task is unfinished.

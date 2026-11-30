@@ -14,6 +14,8 @@ const taskSchema = new mongoose.Schema(
     priority: { type: String, enum: PRIORITIES, default: 'medium' },
     priorityRank: { type: Number },
     status: { type: String, enum: STATUSES, default: 'backlog' },
+    blockedFrom: { type: String, enum: ['in_progress', 'in_review', null], default: null },
+    completedAt: { type: Date, default: null },
     dueDate: { type: Date, default: null },
     blockedBy: [{ type: ObjectId, ref: 'Task' }],
     createdBy: { type: ObjectId, ref: 'User' },
@@ -23,6 +25,7 @@ const taskSchema = new mongoose.Schema(
 
 taskSchema.index({ project: 1, status: 1 });
 taskSchema.index({ dueDate: 1 });
+taskSchema.index({ completedAt: 1 });
 
 taskSchema.pre('validate', function () {
   this.priorityRank = PRIORITY_RANK[this.priority];

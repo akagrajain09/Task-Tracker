@@ -3,6 +3,7 @@ import Project from '../models/Project.js';
 import Activity from '../models/Activity.js';
 import { canSeeProject } from './access.js';
 import { badRequest, notFound } from '../utils/httpError.js';
+import { STATUS_LABELS, transitionError } from './taskStatus.js';
 
 export async function getVisibleTask(user, taskId) {
   const task = await Task.findById(taskId);
@@ -64,5 +65,31 @@ export async function updateTaskFields(task, changes, actor) {
 
   await task.save();
   for (const entry of log) await logActivity(task, actor, entry);
+  return task;
+}
+
+export function unfinishedBlockers(task) {
+  if (!task.blockedBy.length) return [];
+  return Task.find({ _id: { $in: task.blockedBy }, status: { $ne: 'done' } }).select('title');
+}
+
+export async function changeStatus(task, to, actor) {
+  const blockers = await unfinishedBlockers(task);
+  const error = transitionError(task, to, blockers);
+  if (error) throw badRequest(error);
+
+  const from = task.status;
+  if (to === 'blocked') task.blockedFrom = from;
+  if (from === 'blocked') task.blockedFrom = null;
+  task.completedAt = to === 'done' ? new Date() : null;
+  task.status = to;
+  await task.save();
+
+  await logActivity(task, actor, {
+    type: 'field_change',
+    field: 'status',
+    from: STATUS_LABELS[from],
+    to: STATUS_LABELS[to],
+  });
   return task;
 }
