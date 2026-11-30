@@ -10,7 +10,8 @@ import {
   changeStatus,
   setAssignees,
 } from '../services/taskService.js';
-import { legalMoves } from '../services/taskStatus.js';
+import { legalMoves, STATUS_LABELS } from '../services/taskStatus.js';
+import { toCsv } from '../utils/csv.js';
 import { buildTaskFilter, buildSort, buildPaging } from '../services/taskQuery.js';
 
 export async function listTasks(req, res) {
@@ -110,4 +111,28 @@ export async function addComment(req, res) {
 
   const entry = await logActivity(task, req.user, { type: 'comment', text });
   res.status(201).json(entry);
+}
+
+export async function exportTasks(req, res) {
+  const filter = await buildTaskFilter(req.user, req.query);
+  const tasks = await Task.find(filter)
+    .sort(buildSort(req.query))
+    .limit(5000)
+    .populate('project', 'key')
+    .populate('assignees', 'name');
+
+  const date = (d) => (d ? d.toISOString().slice(0, 10) : '');
+  const rows = tasks.map((t) => [
+    t.project?.key,
+    t.title,
+    STATUS_LABELS[t.status],
+    t.priority,
+    t.assignees.map((u) => u.name).join('; '),
+    date(t.dueDate),
+    date(t.updatedAt),
+  ]);
+  const csv = toCsv(['Project', 'Title', 'Status', 'Priority', 'Assignees', 'Due date', 'Updated'], rows);
+
+  res.attachment(`tasks-${date(new Date())}.csv`);
+  res.type('text/csv').send(csv);
 }

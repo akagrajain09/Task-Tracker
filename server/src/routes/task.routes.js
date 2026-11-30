@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   listTasks,
+  exportTasks,
   getTask,
   updateTask,
   deleteTask,
@@ -17,6 +18,7 @@ const router = Router();
 router.use(requireAuth);
 
 router.get('/', listTasks);
+router.get('/export', exportTasks);
 router.post('/bulk', bulkUpdate);
 router.get('/:id', getTask);
 router.patch('/:id', updateTask);
