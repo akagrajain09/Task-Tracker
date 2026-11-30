@@ -78,3 +78,17 @@ If a member tries to access a project they are not part of, the server returns a
 **Why:** Regex can find partial words. For example, searching `home` can find `homepage`. It is simple and works well for this project's size.
 
 **Additional decision:** Use `_id` as a tie-breaker when sorting tasks. This keeps pagination consistent and prevents tasks from moving between pages.
+
+### Decision 9 — Bulk Actions Process Tasks One by One
+
+**Chose:** Process selected tasks one at a time using the same functions as normal task updates. The response shows which tasks succeeded and which failed.
+
+**Rejected:** Using one database update for all tasks, running them in parallel, or cancelling the entire batch if one task fails.
+
+**Why:**
+- Each task gets its own success or failure result.
+- Normal validation and status rules are followed.
+- Processing one by one avoids issues with dependent tasks.
+- Adding or removing an assignee is safer than replacing the complete assignee list.
+
+**Additional decision:** Bulk actions are limited to 100 tasks to keep processing manageable.

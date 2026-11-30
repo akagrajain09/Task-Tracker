@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Task from '../models/Task.js';
 import Project from '../models/Project.js';
 import Activity from '../models/Activity.js';
@@ -6,6 +7,7 @@ import { badRequest, notFound } from '../utils/httpError.js';
 import { STATUS_LABELS, transitionError } from './taskStatus.js';
 
 export async function getVisibleTask(user, taskId) {
+  if (!mongoose.isValidObjectId(taskId)) throw notFound('Task not found');
   const task = await Task.findById(taskId);
   if (!task) throw notFound('Task not found');
   const project = await Project.findById(task.project);
