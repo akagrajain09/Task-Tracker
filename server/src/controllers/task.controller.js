@@ -11,6 +11,24 @@ import {
   setAssignees,
 } from '../services/taskService.js';
 import { legalMoves } from '../services/taskStatus.js';
+import { buildTaskFilter, buildSort, buildPaging } from '../services/taskQuery.js';
+
+export async function listTasks(req, res) {
+  const filter = await buildTaskFilter(req.user, req.query);
+  const { page, limit, skip } = buildPaging(req.query);
+
+  const [items, total] = await Promise.all([
+    Task.find(filter)
+      .sort(buildSort(req.query))
+      .skip(skip)
+      .limit(limit)
+      .populate('project', 'key name')
+      .populate('assignees', 'name'),
+    Task.countDocuments(filter),
+  ]);
+
+  res.json({ items, total, page, limit, pages: Math.ceil(total / limit) });
+}
 
 export async function listProjectTasks(req, res) {
   const project = await getVisibleProject(req.user, req.params.id);

@@ -68,3 +68,13 @@ If a member tries to access a project they are not part of, the server returns a
 - Reopening a task moves it to In Progress instead of Backlog.
 - Backward status changes, such as In Review to In Progress, are not allowed.
 - Done is not shown as an option if a blocking task is unfinished.
+
+### Decision 8 — Simple Text Search Using Regex
+
+**Chose:** Use a case-insensitive regex to search task titles and descriptions. Special characters are escaped, so searches work with exact text. Results are filtered, sorted and paginated.
+
+**Rejected:** Using MongoDB text search or Atlas Search.
+
+**Why:** Regex can find partial words. For example, searching `home` can find `homepage`. It is simple and works well for this project's size.
+
+**Additional decision:** Use `_id` as a tie-breaker when sorting tasks. This keeps pagination consistent and prevents tasks from moving between pages.

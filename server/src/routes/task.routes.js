@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  listTasks,
   getTask,
   updateTask,
   deleteTask,
@@ -14,6 +15,7 @@ const router = Router();
 
 router.use(requireAuth);
 
+router.get('/', listTasks);
 router.get('/:id', getTask);
 router.patch('/:id', updateTask);
 router.post('/:id/status', updateStatus);
