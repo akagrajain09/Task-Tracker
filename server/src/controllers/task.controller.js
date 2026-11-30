@@ -8,6 +8,7 @@ import {
   updateTaskFields,
   logActivity,
   changeStatus,
+  setAssignees,
 } from '../services/taskService.js';
 import { legalMoves } from '../services/taskStatus.js';
 
@@ -43,6 +44,7 @@ export async function getTask(req, res) {
     { path: 'project', select: 'key name' },
     { path: 'blockedBy', select: 'title status' },
     { path: 'createdBy', select: 'name' },
+    { path: 'assignees', select: 'name email' },
   ]);
   const unfinished = task.blockedBy.filter((b) => b.status !== 'done');
   const moves = legalMoves(task, unfinished);
@@ -58,6 +60,12 @@ export async function updateTask(req, res) {
 export async function updateStatus(req, res) {
   const { task } = await getVisibleTask(req.user, req.params.id);
   await changeStatus(task, req.body.status, req.user);
+  res.json(task);
+}
+
+export async function updateAssignees(req, res) {
+  const { task, project } = await getVisibleTask(req.user, req.params.id);
+  await setAssignees(task, project, req.body.assignees || [], req.user);
   res.json(task);
 }
 

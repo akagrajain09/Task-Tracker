@@ -4,6 +4,7 @@ import {
   updateTask,
   deleteTask,
   updateStatus,
+  updateAssignees,
   getTimeline,
   addComment,
 } from '../controllers/task.controller.js';
@@ -16,6 +17,7 @@ router.use(requireAuth);
 router.get('/:id', getTask);
 router.patch('/:id', updateTask);
 router.post('/:id/status', updateStatus);
+router.put('/:id/assignees', updateAssignees);
 router.delete('/:id', requireManager, deleteTask);
 
 router.get('/:id/timeline', getTimeline);

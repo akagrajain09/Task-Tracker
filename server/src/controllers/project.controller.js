@@ -1,7 +1,9 @@
 import Project from '../models/Project.js';
 import User from '../models/User.js';
 import { badRequest } from '../utils/httpError.js';
+import Task from '../models/Task.js';
 import { getVisibleProject, isManager } from '../services/access.js';
+import { setAssignees } from '../services/taskService.js';
 
 async function checkOwner(ownerId) {
   const owner = await User.findById(ownerId);
@@ -83,5 +85,11 @@ export async function removeMember(req, res) {
 
   project.members = project.members.filter((id) => !id.equals(userId));
   await project.save();
+
+  const tasks = await Task.find({ project: project._id, assignees: userId });
+  for (const task of tasks) {
+    const remaining = task.assignees.filter((id) => !id.equals(userId));
+    await setAssignees(task, project, remaining, req.user);
+  }
   res.json(project);
 }

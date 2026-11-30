@@ -93,3 +93,21 @@ export async function changeStatus(task, to, actor) {
   });
   return task;
 }
+
+export async function setAssignees(task, project, userIds, actor) {
+  const next = [...new Set(userIds.map(String))];
+  const notMembers = next.filter((id) => !project.members.some((m) => m.equals(id)));
+  if (notMembers.length > 0) throw badRequest('Only members of the project can be assigned');
+
+  const current = task.assignees.map(String);
+  const added = next.filter((id) => !current.includes(id));
+  const removed = current.filter((id) => !next.includes(id));
+  if (added.length === 0 && removed.length === 0) return task;
+
+  task.assignees = next;
+  await task.save();
+
+  for (const user of added) await logActivity(task, actor, { type: 'assigned', user });
+  for (const user of removed) await logActivity(task, actor, { type: 'unassigned', user });
+  return task;
+}

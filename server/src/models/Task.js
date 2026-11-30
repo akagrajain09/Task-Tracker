@@ -18,12 +18,14 @@ const taskSchema = new mongoose.Schema(
     completedAt: { type: Date, default: null },
     dueDate: { type: Date, default: null },
     blockedBy: [{ type: ObjectId, ref: 'Task' }],
+    assignees: [{ type: ObjectId, ref: 'User' }],
     createdBy: { type: ObjectId, ref: 'User' },
   },
   { timestamps: true }
 );
 
 taskSchema.index({ project: 1, status: 1 });
+taskSchema.index({ assignees: 1 });
 taskSchema.index({ dueDate: 1 });
 taskSchema.index({ completedAt: 1 });
 
