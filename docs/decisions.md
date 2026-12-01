@@ -1,3 +1,5 @@
+I’ve added Decision 13, keeping Decisions 1–12 unchanged and simplifying the new decision to match the existing format.
+
 # Decisions
 
 ### Decision 1 — Use one `/api` URL for frontend and backend
@@ -139,6 +141,7 @@ All project members can see overdue task alerts, but only assigned users can dis
 - Clearing the dismissal list whenever the due date changes makes the alert appear again, even if the due date is later changed back to its old value.
 - Dismissals are per user. If one person dismisses an alert, other users should still be able to see it.
 
+
 ### Decision 12 — Show only legal status-change buttons on the task page
 
 **Chose:** The task page shows one button for each allowed status change returned by the server in `allowedMoves`. For example, buttons can include "Start Work", "Move to In Review", "Mark Blocked", "Unblock" and "Reopen".
@@ -151,3 +154,16 @@ If the Done option is unavailable because a blocking task is unfinished, show a 
 
 A drag-and-drop board would need the same `allowedMoves` information for every task card, so it is not needed for this version.
 
+
+### Decision 13 — Keep task list filters in the URL
+
+**Chose:** Store search, filters, sorting and pagination in the URL as query parameters. For example, `/tasks?status=blocked&sort=dueDate&page=2`. The page reads these parameters and sends them to the task API. The Export CSV link uses the same filters, but does not include the page number.
+
+**Rejected:** Keeping filter values only in React state or a global store.
+
+**Why:** Keeping filters in the URL provides a single source of truth.
+
+- The browser's back button works correctly.
+- Managers can share a link to a filtered task list with others.
+- CSV exports use the same filters as the tasks currently shown on the screen.
+- My Tasks can reuse the same page with `assignee=me` applied automatically.

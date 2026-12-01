@@ -1,7 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 
-const LINKS = [{ to: '/projects', label: 'Projects' }];
+const LINKS = [
+  { to: '/projects', label: 'Projects' },
+  { to: '/tasks', label: 'All tasks', end: true },
+];
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -18,7 +21,7 @@ export default function Layout() {
           <span className="mr-4 font-semibold">Task Tracker</span>
           <nav className="flex flex-wrap gap-1">
             {LINKS.map((link) => (
-              <NavLink key={link.to} to={link.to} className={linkClass}>
+              <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
                 {link.label}
               </NavLink>
             ))}

@@ -5,6 +5,7 @@ import Login from './pages/Login.jsx';
 import Projects from './pages/Projects.jsx';
 import ProjectDetail from './pages/ProjectDetail.jsx';
 import TaskDetail from './pages/TaskDetail.jsx';
+import Tasks from './pages/Tasks.jsx';
 
 
 function RequireAuth({ children }) {
@@ -27,6 +28,7 @@ export default function App() {
       >
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:id" element={<ProjectDetail />} />
+        <Route path="/tasks" element={<Tasks />} />
         <Route path="/tasks/:id" element={<TaskDetail />} />
         <Route path="*" element={<Navigate to="/projects" replace />} />
       </Route>
