@@ -1,4 +1,3 @@
-
 export const STATUS_LABELS = {
   backlog: 'Backlog',
   in_progress: 'In Progress',

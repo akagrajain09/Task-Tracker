@@ -184,3 +184,22 @@ We're telling you this now because it should change how carefully you document a
 The 10 goals stated in this brief are the cutoff. Meet all 10, solidly, and you have a complete submission.
 
 Stretch ideas are optional. They exist for candidates who finish the 10 with time left and want to keep building — they are never required, and they do not make up for a goal you didn't hit. Doing 8 goals well beats doing 10 goals badly. If time is short, finish fewer goals properly rather than leaving all ten half-done.
+
+
+---
+
+## Running it locally
+
+Needs Node 20+ and a MongoDB connection string (an Atlas free cluster, or a local `mongod`).
+
+```bash
+cd server
+cp .env.example .env        # fill in MONGODB_URI and JWT_SECRET
+npm install
+npm run seed -- --reset     # WIPES the database, then loads demo data
+npm run dev                 # API on http://localhost:5000/api
+```
+
+The seed prints the demo accounts. All of them use the password `demo1234`:
+`manager@demo.com` (manager) and `member@demo.com` (member) are the two to try first.
+Dates in the demo data are relative to the day you seed, so re-seed to bring the dashboard back to life.
