@@ -133,4 +133,3 @@ All project members can see overdue task alerts, but only assigned users can dis
 - Calculating alerts directly from tasks avoids outdated alert records.
 - Clearing the dismissal list whenever the due date changes makes the alert appear again, even if the due date is later changed back to its old value.
 - Dismissals are per user. If one person dismisses an alert, other users should still be able to see it.
-
