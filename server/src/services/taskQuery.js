@@ -7,12 +7,19 @@ import { overdueFilter } from '../utils/dates.js';
 const SORT_FIELDS = { dueDate: 'dueDate', priority: 'priorityRank', updatedAt: 'updatedAt' };
 
 const isId = (value) => mongoose.isValidObjectId(value);
+
+
 const MATCH_NOTHING = { _id: { $exists: false } };
+
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+
+
 
 export async function buildTaskFilter(user, query) {
   const conditions = [];
 
+  
   const projectIds = await visibleProjectIds(user);
   if (query.project) {
     const allowed = projectIds.some((id) => id.equals(query.project));
@@ -40,10 +47,11 @@ export async function buildTaskFilter(user, query) {
   return { $and: conditions };
 }
 
+
 export function buildSort(query) {
   const field = SORT_FIELDS[query.sort] || 'updatedAt';
   const direction = query.order === 'asc' ? 1 : -1;
-  return { [field]: direction, _id: direction };
+  return { [field]: direction, _id: direction }; 
 }
 
 export function buildPaging(query) {

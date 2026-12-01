@@ -12,14 +12,22 @@ const taskSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     description: { type: String, default: '' },
     priority: { type: String, enum: PRIORITIES, default: 'medium' },
+    
+    
     priorityRank: { type: Number },
     status: { type: String, enum: STATUSES, default: 'backlog' },
+    
     blockedFrom: { type: String, enum: ['in_progress', 'in_review', null], default: null },
+    
     completedAt: { type: Date, default: null },
     dueDate: { type: Date, default: null },
+    
     blockedBy: [{ type: ObjectId, ref: 'Task' }],
+    
     assignees: [{ type: ObjectId, ref: 'User' }],
     createdBy: { type: ObjectId, ref: 'User' },
+    
+    
     alertDismissedBy: [{ type: ObjectId, ref: 'User' }],
   },
   { timestamps: true }

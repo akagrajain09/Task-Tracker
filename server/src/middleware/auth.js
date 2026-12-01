@@ -3,6 +3,9 @@ import User from '../models/User.js';
 import { COOKIE_NAME } from '../utils/authCookie.js';
 import { unauthorized, forbidden } from '../utils/httpError.js';
 
+
+
+
 export async function requireAuth(req, res, next) {
   const token = req.cookies[COOKIE_NAME];
   if (!token) throw unauthorized();

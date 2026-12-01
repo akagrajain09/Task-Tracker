@@ -5,6 +5,9 @@ import { DAY, startOfToday, startOfWeek, overdueFilter } from '../utils/dates.js
 
 const WEEKS = 8;
 
+
+
+
 export async function getDashboard(req, res) {
   const projectIds = await visibleProjectIds(req.user);
   const inScope = { project: { $in: projectIds } };
@@ -25,12 +28,15 @@ export async function getDashboard(req, res) {
 
       Task.aggregate([{ $match: inScope }, { $group: { _id: '$status', count: { $sum: 1 } } }]),
 
+      
+      
       Task.aggregate([
         { $match: open },
         { $unwind: { path: '$assignees', preserveNullAndEmptyArrays: true } },
         { $group: { _id: '$assignees', count: { $sum: 1 } } },
       ]),
 
+      
       Task.aggregate([
         { $match: { ...inScope, completedAt: { $gte: chartStart } } },
         {
@@ -42,11 +48,13 @@ export async function getDashboard(req, res) {
       ]),
     ]);
 
+  
   const byStatus = STATUSES.map((status) => ({
     status,
     count: statusRows.find((r) => r._id === status)?.count || 0,
   }));
 
+  
   const users = await User.find({ _id: { $in: assigneeRows.map((r) => r._id).filter(Boolean) } });
   const byAssignee = assigneeRows
     .map((r) => ({
@@ -56,6 +64,7 @@ export async function getDashboard(req, res) {
     }))
     .sort((a, b) => b.count - a.count);
 
+  
   const completionsByWeek = [];
   for (let i = 0; i < WEEKS; i++) {
     const week = new Date(chartStart.getTime() + i * 7 * DAY);

@@ -3,6 +3,8 @@ import { api } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
 import { useLoad } from '../useLoad.js';
 
+
+
 export default function MembersPanel({ project, onChange }) {
   const { isManager } = useAuth();
   const [adding, setAdding] = useState('');

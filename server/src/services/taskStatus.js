@@ -1,4 +1,11 @@
 
+
+
+
+
+
+
+
 export const STATUS_LABELS = {
   backlog: 'Backlog',
   in_progress: 'In Progress',
@@ -11,19 +18,22 @@ const NEXT = {
   backlog: ['in_progress'],
   in_progress: ['in_review', 'blocked'],
   in_review: ['done', 'blocked'],
-  blocked: [],
-  done: ['in_progress'],
+  blocked: [], 
+  done: ['in_progress'], 
 };
 
 const label = (status) => STATUS_LABELS[status] || status;
+
 
 export function nextStatuses(task) {
   return task.status === 'blocked' ? [task.blockedFrom] : NEXT[task.status];
 }
 
+
 export function legalMoves(task, unfinishedBlockers) {
   return nextStatuses(task).filter((to) => !(to === 'done' && unfinishedBlockers.length > 0));
 }
+
 
 export function transitionError(task, to, unfinishedBlockers) {
   if (!STATUS_LABELS[to]) return `Unknown status "${to}"`;

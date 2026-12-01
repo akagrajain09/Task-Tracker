@@ -7,6 +7,7 @@ import { StatusBadge, PriorityLabel } from '../components/Badges.jsx';
 import TaskForm from '../components/TaskForm.jsx';
 import MembersPanel from '../components/MembersPanel.jsx';
 
+
 export default function ProjectDetail() {
   const { id } = useParams();
   const [creating, setCreating] = useState(false);
@@ -25,6 +26,7 @@ export default function ProjectDetail() {
     tasks.reload();
   }
 
+  
   const refreshAll = () => {
     project.reload();
     tasks.reload();

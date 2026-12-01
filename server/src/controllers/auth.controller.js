@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import { badRequest, unauthorized } from '../utils/httpError.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 
+
 export async function register(req, res) {
   const { name, email, password } = req.body;
   if (!name || !email || !password) throw badRequest('Name, email and password are required');

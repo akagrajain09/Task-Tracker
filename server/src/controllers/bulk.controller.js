@@ -8,6 +8,8 @@ import {
 
 const ACTIONS = ['status', 'assign', 'unassign', 'dueDate'];
 
+
+
 async function applyAction(task, project, action, value, actor) {
   if (action === 'status') return changeStatus(task, value, actor);
   if (action === 'dueDate') return updateTaskFields(task, { dueDate: value || null }, actor);
@@ -23,6 +25,8 @@ async function applyAction(task, project, action, value, actor) {
   }
 }
 
+
+
 export async function bulkUpdate(req, res) {
   const { taskIds, action, value } = req.body;
   if (!Array.isArray(taskIds) || taskIds.length === 0) throw badRequest('Select at least one task');
@@ -31,6 +35,8 @@ export async function bulkUpdate(req, res) {
   if (action !== 'dueDate' && !value) throw badRequest('A value is required for this action');
 
   const results = [];
+  
+  
   for (const taskId of taskIds) {
     let title = null;
     try {

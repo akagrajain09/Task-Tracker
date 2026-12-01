@@ -5,10 +5,12 @@ import { useAuth } from '../AuthContext.jsx';
 import { useLoad } from '../useLoad.js';
 import ProjectForm from '../components/ProjectForm.jsx';
 
+
+
 export default function Projects() {
   const { isManager } = useAuth();
   const [archived, setArchived] = useState(false);
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditing] = useState(null); 
   const [actionError, setActionError] = useState('');
 
   const { data: projects, error, reload } = useLoad(

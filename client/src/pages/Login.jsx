@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 
+
+
 export default function Login() {
   const { user, login, register } = useAuth();
   const [mode, setMode] = useState('login');

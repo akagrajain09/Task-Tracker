@@ -1,3 +1,8 @@
+
+
+
+
+
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
@@ -53,7 +58,10 @@ const PROJECTS = [
   },
 ];
 
+
+
 const TASKS = [
+  
   { p: 'WEB', ref: 'brief', title: 'Collect brand guidelines and content brief', priority: 'high', status: 'done', done: -48, created: -55, who: ['neha'] },
   { p: 'WEB', ref: 'sitemap', title: 'Agree sitemap with client', priority: 'high', status: 'done', done: -40, created: -50, who: ['sara'] },
   { p: 'WEB', ref: 'wire', title: 'Wireframes for home, services and contact', priority: 'medium', status: 'done', done: -33, created: -45, who: ['sara'] },
@@ -65,6 +73,7 @@ const TASKS = [
   { p: 'WEB', ref: 'launch', title: 'Launch checklist and DNS switch', priority: 'urgent', status: 'backlog', due: 16, created: -8, who: ['rahul'], blockedBy: ['build', 'copy'] },
   { p: 'WEB', ref: 'analytics', title: 'Add analytics and cookie banner', priority: 'low', status: 'backlog', created: -6, who: [] },
 
+  
   { p: 'APP', ref: 'auth', title: 'Login with OTP', priority: 'urgent', status: 'done', done: -26, created: -40, who: ['vikram'] },
   { p: 'APP', ref: 'catalog', title: 'Product catalogue screens', priority: 'high', status: 'done', done: -19, created: -35, who: ['neha'] },
   { p: 'APP', ref: 'cart', title: 'Cart and checkout flow', priority: 'urgent', status: 'in_progress', due: -3, created: -22, who: ['vikram', 'neha'], blockedBy: ['catalog'], comment: 'Payment gateway sandbox keys arrived, starting integration.' },
@@ -72,6 +81,7 @@ const TASKS = [
   { p: 'APP', ref: 'store', title: 'Play Store and App Store listings', priority: 'medium', status: 'backlog', due: 20, created: -5, who: [], blockedBy: ['cart'] },
   { p: 'APP', ref: 'crash', title: 'Fix crash on Android 12 when camera opens', priority: 'high', status: 'done', done: 0, created: -9, who: ['vikram'] },
 
+  
   { p: 'SEO', ref: 'audit', title: 'Technical SEO audit', priority: 'high', status: 'done', done: -52, created: -56, who: ['rahul'] },
   { p: 'SEO', ref: 'kw', title: 'Keyword research for 3 clinic locations', priority: 'medium', status: 'done', done: -38, created: -50, who: ['sara'] },
   { p: 'SEO', ref: 'blog1', title: 'Blog post: choosing a dermatologist', priority: 'low', status: 'done', done: -24, created: -30, who: ['sara'] },
@@ -80,6 +90,7 @@ const TASKS = [
   { p: 'SEO', ref: 'report', title: 'November performance report', priority: 'high', status: 'backlog', due: 0, created: -3, who: ['sara', 'rahul'] },
   { p: 'SEO', ref: 'blog3', title: 'Blog post: laser treatment FAQ', priority: 'low', status: 'backlog', due: 12, created: -2, who: [] },
 
+  
   { p: 'ERP', ref: 'map', title: 'Map old inventory fields to new schema', priority: 'high', status: 'done', done: -44, created: -54, who: ['vikram'] },
   { p: 'ERP', ref: 'script', title: 'Write inventory migration script', priority: 'high', status: 'done', done: -17, created: -42, who: ['vikram', 'rahul'], blockedBy: ['map'] },
   { p: 'ERP', ref: 'dry', title: 'Dry run on a copy of production data', priority: 'urgent', status: 'in_review', due: -8, created: -14, who: ['vikram'], blockedBy: ['script'], comment: 'Dry run finished, 312 rows failed on unit conversion. Reviewing.' },
@@ -87,9 +98,11 @@ const TASKS = [
   { p: 'ERP', ref: 'train', title: 'Train warehouse staff on the new screens', priority: 'medium', status: 'backlog', due: 25, created: -4, who: ['neha'] },
   { p: 'ERP', ref: 'signoff', title: 'Client sign-off on migrated data', priority: 'high', status: 'backlog', due: 30, created: -4, who: [], blockedBy: ['billing'] },
 
+  
   { p: 'OLD', ref: 'zprint', title: 'Print-ready PDF of the brochure', priority: 'medium', status: 'done', done: -70, created: -90, who: ['sara'] },
   { p: 'OLD', ref: 'zfix', title: 'Fix typo on pricing page', priority: 'low', status: 'backlog', due: -60, created: -75, who: ['sara'] },
 ];
+
 
 const PATH = {
   backlog: ['backlog'],
@@ -101,10 +114,13 @@ const PATH = {
 const today = startOfToday();
 const at = (days, hour = 10) => new Date(today.getTime() + days * DAY + hour * 60 * 60 * 1000);
 const dayString = (date) => date.toISOString().slice(0, 10);
+
+
 const doneAt = (days) => (days === 0 ? new Date(Date.now() - 60000) : at(days, 16));
 
 async function seed() {
   await connectDB(process.env.MONGODB_URI);
+  
   await Promise.all([
     User.deleteMany({}),
     Project.deleteMany({}),
@@ -125,6 +141,7 @@ async function seed() {
     });
   }
 
+  
   const tasks = {};
   for (const t of TASKS) {
     const project = projects[t.p];
@@ -142,6 +159,7 @@ async function seed() {
     });
   }
 
+  
   const activities = [];
   for (const t of TASKS) {
     const task = tasks[t.ref];
@@ -163,7 +181,9 @@ async function seed() {
       });
     }
 
+    
     const path = t.status === 'blocked' ? [...PATH[t.blockedFrom], 'blocked'] : PATH[t.status];
+    
     const step = (end - created) / Math.max(1, path.length - 1);
     for (let i = 1; i < path.length; i++) {
       log(new Date(created.getTime() + step * i), {
@@ -174,11 +194,13 @@ async function seed() {
     if (t.comment) log(new Date(end.getTime() - 30 * 60000), { type: 'comment', actor: worker, text: t.comment });
 
     const blockedBy = (t.blockedBy || []).map((ref) => tasks[ref]._id);
+    
     await Task.collection.updateOne(
       { _id: task._id },
       { $set: { blockedBy, createdAt: created, updatedAt: end } }
     );
   }
+  
   await Activity.collection.insertMany(activities);
 
   console.log(`Seeded ${USERS.length} users, ${PROJECTS.length} projects, ${TASKS.length} tasks, ${activities.length} timeline entries.`);

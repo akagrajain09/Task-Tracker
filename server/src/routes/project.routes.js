@@ -19,13 +19,16 @@ router.use(requireAuth);
 router.get('/', listProjects);
 router.get('/:id', getProject);
 
+
 router.get('/:id/tasks', listProjectTasks);
 router.post('/:id/tasks', createTask);
+
 
 router.post('/', requireManager, createProject);
 router.patch('/:id', requireManager, updateProject);
 router.post('/:id/archive', requireManager, archiveProject);
 router.post('/:id/restore', requireManager, restoreProject);
+
 
 router.post('/:id/members', requireManager, addMember);
 router.delete('/:id/members/:userId', requireManager, removeMember);

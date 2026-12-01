@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.passwordHash;

@@ -6,6 +6,7 @@ import { canSeeProject } from './access.js';
 import { badRequest, notFound } from '../utils/httpError.js';
 import { STATUS_LABELS, transitionError } from './taskStatus.js';
 
+
 export async function getVisibleTask(user, taskId) {
   if (!mongoose.isValidObjectId(taskId)) throw notFound('Task not found');
   const task = await Task.findById(taskId);
@@ -14,6 +15,8 @@ export async function getVisibleTask(user, taskId) {
   if (!project || !canSeeProject(user, project)) throw notFound('Task not found');
   return { task, project };
 }
+
+
 
 export async function checkBlockers(projectId, blockerIds = [], taskId = null) {
   const ids = [...new Set(blockerIds.map(String))];
@@ -34,6 +37,7 @@ export function logActivity(task, actor, data) {
   return Activity.create({ task: task._id, project: task.project, actor: actor._id, ...data });
 }
 
+
 async function displayValue(field, value) {
   if (value === null || value === undefined || value === '') return null;
   if (field === 'dueDate') return new Date(value).toISOString().slice(0, 10);
@@ -46,6 +50,8 @@ async function displayValue(field, value) {
 }
 
 export const EDITABLE_FIELDS = ['title', 'description', 'priority', 'dueDate', 'blockedBy'];
+
+
 
 export async function updateTaskFields(task, changes, actor) {
   const log = [];
@@ -64,18 +70,22 @@ export async function updateTaskFields(task, changes, actor) {
     task[field] = value;
     log.push({ type: 'field_change', field, from, to });
 
+    
+    
     if (field === 'dueDate') task.alertDismissedBy = [];
   }
 
-  await task.save();
+  await task.save(); 
   for (const entry of log) await logActivity(task, actor, entry);
   return task;
 }
+
 
 export function unfinishedBlockers(task) {
   if (!task.blockedBy.length) return [];
   return Task.find({ _id: { $in: task.blockedBy }, status: { $ne: 'done' } }).select('title');
 }
+
 
 export async function changeStatus(task, to, actor) {
   const blockers = await unfinishedBlockers(task);
@@ -97,6 +107,8 @@ export async function changeStatus(task, to, actor) {
   });
   return task;
 }
+
+
 
 export async function setAssignees(task, project, userIds, actor) {
   const next = [...new Set(userIds.map(String))];

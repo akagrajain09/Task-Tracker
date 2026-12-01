@@ -14,6 +14,8 @@ import { legalMoves, STATUS_LABELS } from '../services/taskStatus.js';
 import { toCsv } from '../utils/csv.js';
 import { buildTaskFilter, buildSort, buildPaging } from '../services/taskQuery.js';
 
+
+
 export async function listTasks(req, res) {
   const filter = await buildTaskFilter(req.user, req.query);
   const { page, limit, skip } = buildPaging(req.query);
@@ -31,11 +33,13 @@ export async function listTasks(req, res) {
   res.json({ items, total, page, limit, pages: Math.ceil(total / limit) });
 }
 
+
 export async function listProjectTasks(req, res) {
   const project = await getVisibleProject(req.user, req.params.id);
   const tasks = await Task.find({ project: project._id }).sort('-updatedAt');
   res.json(tasks);
 }
+
 
 export async function createTask(req, res) {
   const project = await getVisibleProject(req.user, req.params.id);
@@ -57,6 +61,7 @@ export async function createTask(req, res) {
   res.status(201).json(task);
 }
 
+
 export async function getTask(req, res) {
   const { task } = await getVisibleTask(req.user, req.params.id);
   await task.populate([
@@ -65,10 +70,12 @@ export async function getTask(req, res) {
     { path: 'createdBy', select: 'name' },
     { path: 'assignees', select: 'name email' },
   ]);
+  
   const unfinished = task.blockedBy.filter((b) => b.status !== 'done');
   const moves = legalMoves(task, unfinished);
   res.json({ ...task.toJSON(), allowedMoves: moves });
 }
+
 
 export async function updateTask(req, res) {
   const { task } = await getVisibleTask(req.user, req.params.id);
@@ -76,11 +83,13 @@ export async function updateTask(req, res) {
   res.json(task);
 }
 
+
 export async function updateStatus(req, res) {
   const { task } = await getVisibleTask(req.user, req.params.id);
   await changeStatus(task, req.body.status, req.user);
   res.json(task);
 }
+
 
 export async function updateAssignees(req, res) {
   const { task, project } = await getVisibleTask(req.user, req.params.id);
@@ -88,12 +97,14 @@ export async function updateAssignees(req, res) {
   res.json(task);
 }
 
+
 export async function deleteTask(req, res) {
   const { task } = await getVisibleTask(req.user, req.params.id);
   await Task.updateMany({ blockedBy: task._id }, { $pull: { blockedBy: task._id } });
   await task.deleteOne();
   res.json({ ok: true });
 }
+
 
 export async function getTimeline(req, res) {
   const { task } = await getVisibleTask(req.user, req.params.id);
@@ -104,6 +115,7 @@ export async function getTimeline(req, res) {
   res.json(entries);
 }
 
+
 export async function addComment(req, res) {
   const { task } = await getVisibleTask(req.user, req.params.id);
   const text = (req.body.text || '').trim();
@@ -112,6 +124,7 @@ export async function addComment(req, res) {
   const entry = await logActivity(task, req.user, { type: 'comment', text });
   res.status(201).json(entry);
 }
+
 
 export async function exportTasks(req, res) {
   const filter = await buildTaskFilter(req.user, req.query);

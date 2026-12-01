@@ -18,13 +18,14 @@ const router = Router();
 router.use(requireAuth);
 
 router.get('/', listTasks);
-router.get('/export', exportTasks);
+router.get('/export', exportTasks); 
 router.post('/bulk', bulkUpdate);
 router.get('/:id', getTask);
 router.patch('/:id', updateTask);
 router.post('/:id/status', updateStatus);
 router.put('/:id/assignees', updateAssignees);
 router.delete('/:id', requireManager, deleteTask);
+
 
 router.get('/:id/timeline', getTimeline);
 router.post('/:id/comments', addComment);

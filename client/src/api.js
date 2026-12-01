@@ -1,4 +1,3 @@
-
 export class ApiError extends Error {
   constructor(status, message, data) {
     super(message);
@@ -16,11 +15,13 @@ export async function api(path, { method = 'GET', body } = {}) {
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
+    
     if (res.status === 401 && path !== '/auth/login') window.dispatchEvent(new Event('auth:expired'));
     throw new ApiError(res.status, data?.message || `Request failed (${res.status})`, data);
   }
   return data;
 }
+
 
 export function toQuery(params) {
   const entries = Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined);

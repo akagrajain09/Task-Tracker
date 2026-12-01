@@ -10,6 +10,8 @@ async function checkOwner(ownerId) {
   if (!owner) throw badRequest('Owner must be an existing user');
 }
 
+
+
 export async function listProjects(req, res) {
   const filter = { archived: req.query.archived === 'true' };
   if (!isManager(req.user)) filter.members = req.user._id;
@@ -52,6 +54,7 @@ export async function updateProject(req, res) {
   res.json(project);
 }
 
+
 export async function archiveProject(req, res) {
   const project = await getVisibleProject(req.user, req.params.id);
   project.archived = true;
@@ -66,6 +69,7 @@ export async function restoreProject(req, res) {
   res.json(project);
 }
 
+
 export async function addMember(req, res) {
   const project = await getVisibleProject(req.user, req.params.id);
   const user = await User.findById(req.body.userId);
@@ -77,6 +81,8 @@ export async function addMember(req, res) {
   }
   res.json(project);
 }
+
+
 
 export async function removeMember(req, res) {
   const project = await getVisibleProject(req.user, req.params.id);

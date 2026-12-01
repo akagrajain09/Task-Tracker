@@ -21,7 +21,9 @@ const projectSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+
 projectSchema.index({ members: 1 });
+
 
 projectSchema.pre('save', function () {
   if (!this.members.some((id) => id.equals(this.owner))) this.members.push(this.owner);

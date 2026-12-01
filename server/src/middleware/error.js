@@ -4,6 +4,7 @@ export function notFoundRoute(req, res) {
   res.status(404).json({ message: `Route ${req.method} ${req.originalUrl} not found` });
 }
 
+
 export function errorHandler(err, req, res, next) {
   if (err instanceof mongoose.Error.ValidationError) {
     const message = Object.values(err.errors).map((e) => e.message).join(', ');

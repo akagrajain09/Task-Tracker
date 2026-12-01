@@ -61,6 +61,7 @@
 **Why:** One common place makes the rules easier to manage and prevents users from bypassing them.
 
 **Additional decisions:**
+
 - Reopening a task changes its status to In Progress, not Backlog.
 - Backward status changes, such as In Review to In Progress, are not allowed.
 - The Done option is hidden while a blocking task is unfinished.
@@ -86,6 +87,7 @@ Bulk assignee changes only add or remove one person. They do not replace the ful
 **Rejected:** Using one transaction for all tasks, `updateMany`, or running all tasks in parallel with `Promise.all`.
 
 **Why:**
+
 - One failed task should not stop the entire bulk action.
 - `updateMany` could skip status rules, membership checks and activity history.
 - Processing tasks one by one keeps dependency checks in the correct order.
@@ -112,6 +114,7 @@ UTC keeps calculations consistent, although a task becomes overdue at 5:30 AM IS
 Counting only from today in "Due This Week" also prevents overdue tasks from being counted twice.
 
 **Additional decisions:**
+
 - A task with two assignees is counted once for each person in the assignee chart.
 - Tasks without an assignee appear in a separate **Unassigned** row.
 
@@ -124,12 +127,27 @@ When a user dismisses an alert, their ID is added to `task.alertDismissedBy`. If
 All project members can see overdue task alerts, but only assigned users can dismiss them.
 
 **Rejected:**
+
 - Creating a separate alerts collection using a scheduled job.
 - Storing the user and due date together for each dismissal.
 - Hiding an alert for everyone when one person dismisses it.
 
 **Why:**
+
 - A separate alerts collection would need a scheduled job to create alerts and keep them updated when tasks are completed, moved or deleted.
 - Calculating alerts directly from tasks avoids outdated alert records.
 - Clearing the dismissal list whenever the due date changes makes the alert appear again, even if the due date is later changed back to its old value.
 - Dismissals are per user. If one person dismisses an alert, other users should still be able to see it.
+
+### Decision 12 — Show only legal status-change buttons on the task page
+
+**Chose:** The task page shows one button for each allowed status change returned by the server in `allowedMoves`. For example, buttons can include "Start Work", "Move to In Review", "Mark Blocked", "Unblock" and "Reopen".
+
+If the Done option is unavailable because a blocking task is unfinished, show a message naming that blocking task.
+
+**Rejected:** Showing a dropdown with every status and disabling illegal options, or using a drag-and-drop board.
+
+**Why:** The interface should only show status changes that are currently allowed. Keeping the rules on the server avoids duplicating them in the frontend, where the two versions could become different. Buttons also make the available actions easier to see.
+
+A drag-and-drop board would need the same `allowedMoves` information for every task card, so it is not needed for this version.
+
