@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
+import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
+import Projects from './pages/Projects.jsx';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -9,32 +11,20 @@ function RequireAuth({ children }) {
   return children;
 }
 
-function Home() {
-  const { user, logout } = useAuth();
-  return (
-    <div className="p-8">
-      <p>
-        Signed in as {user.name} ({user.role}).
-      </p>
-      <button className="btn mt-4" onClick={logout}>
-        Log out
-      </button>
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route
-        path="/*"
         element={
           <RequireAuth>
-            <Home />
+            <Layout />
           </RequireAuth>
         }
-      />
+      >
+        <Route path="/projects" element={<Projects />} />
+        <Route path="*" element={<Navigate to="/projects" replace />} />
+      </Route>
     </Routes>
   );
 }

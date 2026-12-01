@@ -1,0 +1,41 @@
+import { NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from '../AuthContext.jsx';
+
+const LINKS = [{ to: '/projects', label: 'Projects' }];
+
+export default function Layout() {
+  const { user, logout } = useAuth();
+
+  const linkClass = ({ isActive }) =>
+    `rounded-md px-3 py-1.5 text-sm font-medium ${
+      isActive ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-200'
+    }`;
+
+  return (
+    <div className="min-h-screen">
+      <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2">
+          <span className="mr-4 font-semibold">Task Tracker</span>
+          <nav className="flex flex-wrap gap-1">
+            {LINKS.map((link) => (
+              <NavLink key={link.to} to={link.to} className={linkClass}>
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-3 text-sm">
+            <span className="text-gray-600">
+              {user.name} <span className="text-gray-400">· {user.role}</span>
+            </span>
+            <button className="btn" onClick={logout}>
+              Log out
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
