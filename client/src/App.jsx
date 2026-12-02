@@ -7,6 +7,7 @@ import ProjectDetail from './pages/ProjectDetail.jsx';
 import TaskDetail from './pages/TaskDetail.jsx';
 import Tasks from './pages/Tasks.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Alerts from './pages/Alerts.jsx';
 
 
 function RequireAuth({ children }) {
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/my-tasks" element={<Tasks key="mine" title="My tasks" fixed={{ assignee: 'me' }} />} />
         <Route path="/tasks/:id" element={<TaskDetail />} />
+        <Route path="/alerts" element={<Alerts />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

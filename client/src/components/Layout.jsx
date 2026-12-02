@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { api } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
 
 const LINKS = [
@@ -6,13 +8,32 @@ const LINKS = [
   { to: '/projects', label: 'Projects' },
   { to: '/tasks', label: 'All tasks', end: true },
   { to: '/my-tasks', label: 'My tasks' },
+  { to: '/alerts', label: 'Alerts', badge: true },
 ];
+
+
+
+const ALERT_POLL_MS = 60_000;
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const [alertCount, setAlertCount] = useState(0);
+
+  const refreshAlertCount = useCallback(() => {
+    api('/alerts/count')
+      .then((r) => setAlertCount(r.count))
+      .catch(() => {}); 
+  }, []);
+
+  useEffect(refreshAlertCount, [location.pathname, refreshAlertCount]);
+  useEffect(() => {
+    const timer = setInterval(refreshAlertCount, ALERT_POLL_MS);
+    return () => clearInterval(timer);
+  }, [refreshAlertCount]);
 
   const linkClass = ({ isActive }) =>
-    `rounded-md px-3 py-1.5 text-sm font-medium ${
+    `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${
       isActive ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-200'
     }`;
 
@@ -25,6 +46,14 @@ export default function Layout() {
             {LINKS.map((link) => (
               <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
                 {link.label}
+                {link.badge && alertCount > 0 && (
+                  <span
+                    className="rounded-full bg-red-600 px-1.5 text-xs font-semibold text-white"
+                    aria-label={`${alertCount} overdue alerts`}
+                  >
+                    {alertCount}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -39,7 +68,7 @@ export default function Layout() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <Outlet />
+        <Outlet context={{ refreshAlertCount }} />
       </main>
     </div>
   );

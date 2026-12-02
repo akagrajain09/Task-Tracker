@@ -1,15 +1,25 @@
-# AI prompts
+# AI Usage
 
-The prompts you actually used, in the order you used them, grouped by what you were trying to achieve. For each significant one: what you asked, what you got back, and what you had to correct.
+## 1. How I Used AI
 
-Include at least one prompt that produced something wrong, and what you did about it.
+I used AI as a development assistant during the project.
 
-If you did not use AI at all, say so here, and describe your process instead.
+- **Frontend:** Used AI extensively to create React UI components, page layouts, Tailwind CSS styling, tables, forms and dashboard charts.
+- **Backend:** Developed most of the backend myself, including Express setup, MongoDB schemas, authentication, API routes, controllers and business logic. Used AI occasionally for debugging and reviewing complex cases.
+- **Integration:** Connected the frontend with backend APIs and handled data loading, state management and application logic myself.
 
-## <What you were trying to achieve>
+## 2. How I Used AI in Practice
 
-### Prompt
+Some examples of how AI helped me:
 
-### What you got
+1. **UI Development:** Generated layouts and styling for the dashboard, task pages and task tables.
+2. **Backend Debugging:** Helped investigate MongoDB query and Mongoose middleware issues.
+3. **Code Review:** Used AI to review dashboard calculations and identify possible edge cases.
 
-### What you corrected
+## 3. How I Verified AI-Generated Code
+
+I didn't blindly copy AI-generated code. I reviewed the suggestions, modified them according to my project requirements and tested the functionality before using them.
+
+## 4. My Overall Approach
+
+I mainly used AI to speed up frontend development and assist with debugging, while taking responsibility for the backend architecture, database design, authentication, business logic and API integration.

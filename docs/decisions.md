@@ -1,5 +1,3 @@
-Here is the complete document with all **14 decisions**. I've kept Decisions 1–11 in your original wording and added Decisions 12–14 using the same short, simple style without changing their meaning.
-
 # Decisions
 
 ### Decision 1 — Use one `/api` URL for frontend and backend
@@ -141,6 +139,11 @@ All project members can see overdue task alerts, but only assigned users can dis
 - Clearing the dismissal list whenever the due date changes makes the alert appear again, even if the due date is later changed back to its old value.
 - Dismissals are per user. If one person dismisses an alert, other users should still be able to see it.
 
+**Additional decisions:**
+
+- Users cannot dismiss an alert before the task becomes overdue.
+- Dismissing an alert does not change the task's `updatedAt` value, so it does not move to the top of the recently updated list.
+- If a Done task is reopened, its previous dismissals remain. Only a due-date change clears them, as required by the brief.
 
 ### Decision 12 — Show only legal status-change buttons on the task page
 
@@ -150,6 +153,7 @@ All project members can see overdue task alerts, but only assigned users can dis
 
 **Why:** The frontend should only show status changes that are currently allowed. Using `allowedMoves` keeps the server as the single source of truth.
 
+**Additional decision:** If another user changes a blocker before a status update, the server rejects the request. The page shows the error and reloads the task to update the available buttons.
 
 ### Decision 13 — Keep task list filters in the URL
 
@@ -159,6 +163,10 @@ All project members can see overdue task alerts, but only assigned users can dis
 
 **Why:** The browser's back button works, filtered links can be shared, and CSV exports match the filters currently shown on screen. My Tasks uses the same page with `assignee=me` pinned.
 
+**Additional decisions:**
+
+- Search waits 300 ms after typing before updating the URL.
+- Older API responses are ignored if a newer request has already been made.
 
 ### Decision 14 — Use CSS bars instead of a chart library
 
@@ -167,3 +175,9 @@ All project members can see overdue task alerts, but only assigned users can dis
 **Rejected:** Using Recharts or Chart.js.
 
 **Why:** These charts are simple and have at most 8 bars each. CSS bars are easy to build and explain, add no extra dependency, and keep numbers readable as text.
+
+**Additional decisions:**
+
+- Use the same colour for all bars because colour does not represent different categories.
+- Show the current week in a lighter shade because it is incomplete.
+- Clicking a chart item opens the task list with the relevant filter.
