@@ -3,7 +3,7 @@
 ## Links
 
 - **GitHub repository:** https://github.com/akagrajain09/Task-Tracker
-- **Live application:**
+- **Live application:** https://client-pink-ten-51.vercel.app
 
 ## Notes for the reviewer
 
