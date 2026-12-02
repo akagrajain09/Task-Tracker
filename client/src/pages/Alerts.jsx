@@ -5,8 +5,8 @@ import { useLoad } from '../useLoad.js';
 import { formatDate } from '../format.js';
 import { StatusBadge } from '../components/Badges.jsx';
 
-// Overdue, unfinished tasks in your projects. You can dismiss the alert for a task you're
-// assigned to; it comes back if the task's due date changes (the server clears dismissals).
+
+
 export default function Alerts() {
   const { refreshAlertCount } = useOutletContext();
   const { data, error, reload } = useLoad(() => api('/alerts'), []);

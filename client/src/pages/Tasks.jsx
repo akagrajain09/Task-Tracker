@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api, toQuery } from '../api.js';
+import { api, toQuery, API_URL } from '../api.js';
 import { useLoad } from '../useLoad.js';
 import { formatDate, isOverdue, PRIORITIES, STATUS_LABELS, STATUSES } from '../format.js';
 import { StatusBadge, PriorityLabel } from '../components/Badges.jsx';
@@ -65,7 +65,7 @@ export default function Tasks({ title = 'All tasks', fixed = {} }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{title}</h1>
         {}
-        <a className="btn" href={`/api/tasks/export${exportQuery}`}>
+        <a className="btn" href={`${API_URL}/api/tasks/export${exportQuery}`}>
           Export CSV
         </a>
       </div>

@@ -1,12 +1,13 @@
 # Decisions
 
-### Decision 1 — Use one `/api` URL for frontend and backend
+### Decision 1 — Use environment-based API URLs and configure CORS
 
-**Chose:** The React app always calls `/api/...`. In development, Vite sends requests to the local backend. In production, Vercel forwards them to the Render backend.
+**Chose:** The React frontend communicates with the Express backend using `/api/...` requests. In development, Vite proxies requests to the local backend. In production, the frontend connects to the deployed Render backend, with CORS configured on the Express server.
 
-**Rejected:** Calling the Render URL directly from the browser.
+**Rejected:** Using the same-origin proxy approach in production without CORS configuration.
 
-**Why:** Both frontend and backend work through one origin. This makes cookie-based login easier and avoids cross-origin cookie problems. It also removes the need for the CORS package.
+**Why:** This keeps local development simple while allowing the separately deployed frontend and backend to communicate in production.
+
 
 ### Decision 2 — Store JWT in an httpOnly cookie
 

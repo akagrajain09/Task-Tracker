@@ -4,7 +4,7 @@
 
 The application has three main parts:
 
-1. **Frontend (React):** Displays the UI, such as login, dashboard, projects and tasks.
+1. **Frontend (React):** Displays login, dashboard, projects and tasks.
 2. **Backend (Node.js + Express):** Handles APIs, authentication, permissions and business logic.
 3. **Database (MongoDB):** Stores users, projects, tasks and activity history.
 
@@ -15,7 +15,7 @@ User Browser
      |
  React Frontend (Vercel)
      |
-    /api requests
+ Direct API Requests
      |
  Express Backend (Render)
      |
@@ -28,14 +28,14 @@ The backend is divided into different folders to keep the code organized.
 
 | Folder | Responsibility |
 |---|---|
-| routes | Defines API endpoints and middleware |
+| routes | Defines API endpoints |
 | controllers | Handles requests and sends responses |
 | services | Contains business logic and task rules |
 | models | Defines MongoDB schemas |
 | middleware | Handles authentication and errors |
-| utils | Common helper functions like dates, CSV and cookies |
+| utils | Common helpers for dates, CSV and cookies |
 
-**Important:** Controllers handle requests, while services handle business logic. This keeps the code clean and allows normal and bulk task operations to use the same rules.
+**Important:** Controllers handle requests, while services contain business logic. Both normal and bulk task operations use the same service functions.
 
 ## 3. Frontend Structure
 
@@ -49,12 +49,12 @@ The backend is divided into different folders to keep the code organized.
 
 ## 4. Frontend and Backend Communication
 
-- The frontend always sends requests using relative `/api/...` URLs.
-- During development, Vite forwards these requests to the local backend (`localhost:5000`).
-- In production, Vercel forwards API requests to the Render backend.
+- The frontend sends API requests directly to the Render backend.
+- During development, Vite proxies requests to the local backend (`localhost:5000`).
+- In production, the frontend uses the deployed backend URL.
+- CORS is configured on Express to allow requests from the deployed Vercel frontend.
 - Login uses a JWT stored in an **httpOnly cookie**.
-- The browser automatically sends the cookie with requests.
-- Since requests use the same origin through the proxy, separate CORS configuration is not needed.
+- Frontend requests include credentials so the browser sends the login cookie automatically.
 - The backend connects to MongoDB using Mongoose and the `MONGODB_URI` environment variable.
 
 Most API responses are JSON. Task export returns a CSV file.
@@ -63,7 +63,7 @@ Most API responses are JSON. Task export returns a CSV file.
 
 | Component | Platform | Purpose |
 |---|---|---|
-| Frontend | Vercel | Hosts React build |
+| Frontend | Vercel | Hosts React application |
 | Backend | Render | Runs Express API |
 | Database | MongoDB Atlas | Stores application data |
 
@@ -83,10 +83,10 @@ Suppose a user clicks **Move to In Review**.
 
 1. **Frontend:** User clicks the status button.
 2. **API Request:** React sends a POST request with the new status.
-3. **Proxy:** Vercel forwards the request to Render.
+3. **Backend:** The Render API receives the request.
 4. **Authentication:** Middleware verifies the JWT cookie and loads the user.
 5. **Controller:** Checks whether the user can access the task.
-6. **Service:** Checks unfinished dependencies and whether the status change is allowed.
+6. **Service:** Checks unfinished blockers and whether the status change is allowed.
 7. **Database:** Saves the updated task and adds an activity record.
 8. **Response:** Backend returns the updated task or an error message.
 9. **Frontend:** Reloads the task and timeline to show the changes.
@@ -98,11 +98,11 @@ This ensures that task rules are checked on the backend, not just in the UI.
 | Feature | Reason |
 |---|---|
 | WebSockets | Polling every 60 seconds is sufficient for alerts. |
-| Drag-and-drop Kanban | Task status buttons already handle the lifecycle. |
+| Drag-and-drop Kanban | Task status buttons already handle the workflow. |
 | Chart library | Simple charts can be created using CSS. |
 | Email notifications | Not required in the project requirements. |
 | Refresh tokens | A 7-day JWT is sufficient for this internal tool. |
-| Full-text search engine | Regex search is sufficient for the current project size. |
+| Full-text search | Regex search is sufficient for the current project size. |
 | Automated tests | Manual testing with Postman/curl and both user roles was performed. |
 | Password reset and file uploads | Outside the project requirements. |
 

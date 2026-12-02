@@ -3,10 +3,12 @@ import jwt from 'jsonwebtoken';
 export const COOKIE_NAME = 'token';
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 const cookieOptions = {
-  httpOnly: true, 
-  sameSite: 'lax', 
-  secure: process.env.NODE_ENV === 'production',
+  httpOnly: true,
+  sameSite: isProduction ? 'none' : 'lax',
+  secure: isProduction,
 };
 
 export function setAuthCookie(res, user) {
