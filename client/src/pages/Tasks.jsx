@@ -8,9 +8,9 @@ import BulkBar from '../components/BulkBar.jsx';
 
 const FILTER_KEYS = ['q', 'project', 'status', 'assignee', 'priority', 'overdue', 'sort', 'order', 'page'];
 
-// Tasks across every project the user can see. All filtering, sorting and paging is done by
-// the server; the browser only ever holds one page. Filters live in the URL, so the back
-// button and shared links keep them. `fixed` pins filters for other pages (My Tasks).
+
+
+
 export default function Tasks({ title = 'All tasks', fixed = {} }) {
   const [params, setParams] = useSearchParams();
   const filters = { ...Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) || ''])), ...fixed };
@@ -23,7 +23,7 @@ export default function Tasks({ title = 'All tasks', fixed = {} }) {
   const { data: projects } = useLoad(() => api('/projects'), []);
   const { data: users } = useLoad(() => api('/users'), []);
 
-  // Changing any filter goes back to page 1 and clears the selection.
+  
   const setFilter = (key, value) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -33,7 +33,7 @@ export default function Tasks({ title = 'All tasks', fixed = {} }) {
     setSelected([]);
   };
 
-  // Search as you type, but only after a short pause, not on every keystroke.
+  
   useEffect(() => {
     if (search === filters.q) return;
     const timer = setTimeout(() => setFilter('q', search.trim()), 300);
@@ -64,7 +64,7 @@ export default function Tasks({ title = 'All tasks', fixed = {} }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{title}</h1>
-        {/* A plain link: same origin, so the auth cookie goes with it and the browser downloads the file. */}
+        {}
         <a className="btn" href={`/api/tasks/export${exportQuery}`}>
           Export CSV
         </a>

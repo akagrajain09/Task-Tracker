@@ -2,8 +2,10 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 
 const LINKS = [
+  { to: '/', label: 'Dashboard', end: true },
   { to: '/projects', label: 'Projects' },
   { to: '/tasks', label: 'All tasks', end: true },
+  { to: '/my-tasks', label: 'My tasks' },
 ];
 
 export default function Layout() {

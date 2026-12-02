@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { STATUS_LABELS, STATUSES } from '../format.js';
 
-// Applies one change to every selected task. The server tries each task separately and
-// reports back per task, so the result panel lists what worked and what was refused and why.
+
+
 export default function BulkBar({ selectedIds, users, onDone }) {
   const [action, setAction] = useState('status');
   const [value, setValue] = useState('');
@@ -11,7 +11,7 @@ export default function BulkBar({ selectedIds, users, onDone }) {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
 
-  const needsValue = action !== 'dueDate'; // an empty due date means "clear it"
+  const needsValue = action !== 'dueDate'; 
 
   async function apply() {
     setBusy(true);
@@ -25,7 +25,7 @@ export default function BulkBar({ selectedIds, users, onDone }) {
       setResult(res);
       onDone(res);
     } catch (err) {
-      setError(err.message); // the whole request was invalid, e.g. no action chosen
+      setError(err.message); 
     } finally {
       setBusy(false);
     }

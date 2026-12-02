@@ -1,4 +1,4 @@
-I’ve added Decision 13, keeping Decisions 1–12 unchanged and simplifying the new decision to match the existing format.
+Here is the complete document with all **14 decisions**. I've kept Decisions 1–11 in your original wording and added Decisions 12–14 using the same short, simple style without changing their meaning.
 
 # Decisions
 
@@ -144,26 +144,26 @@ All project members can see overdue task alerts, but only assigned users can dis
 
 ### Decision 12 — Show only legal status-change buttons on the task page
 
-**Chose:** The task page shows one button for each allowed status change returned by the server in `allowedMoves`. For example, buttons can include "Start Work", "Move to In Review", "Mark Blocked", "Unblock" and "Reopen".
+**Chose:** Show one button for each status in `allowedMoves`, returned by the task API. If Done is unavailable because a blocker is unfinished, show the blocking task's name.
 
-If the Done option is unavailable because a blocking task is unfinished, show a message naming that blocking task.
+**Rejected:** A status dropdown containing every status or a drag-and-drop board.
 
-**Rejected:** Showing a dropdown with every status and disabling illegal options, or using a drag-and-drop board.
-
-**Why:** The interface should only show status changes that are currently allowed. Keeping the rules on the server avoids duplicating them in the frontend, where the two versions could become different. Buttons also make the available actions easier to see.
-
-A drag-and-drop board would need the same `allowedMoves` information for every task card, so it is not needed for this version.
+**Why:** The frontend should only show status changes that are currently allowed. Using `allowedMoves` keeps the server as the single source of truth.
 
 
 ### Decision 13 — Keep task list filters in the URL
 
-**Chose:** Store search, filters, sorting and pagination in the URL as query parameters. For example, `/tasks?status=blocked&sort=dueDate&page=2`. The page reads these parameters and sends them to the task API. The Export CSV link uses the same filters, but does not include the page number.
+**Chose:** Store search, filters, sorting and pagination in the `/tasks` URL as query parameters. The page passes these parameters to `GET /api/tasks`. The Export CSV link uses the same filters, excluding the page number.
 
-**Rejected:** Keeping filter values only in React state or a global store.
+**Rejected:** Keeping filter state only in React state or a global store.
 
-**Why:** Keeping filters in the URL provides a single source of truth.
+**Why:** The browser's back button works, filtered links can be shared, and CSV exports match the filters currently shown on screen. My Tasks uses the same page with `assignee=me` pinned.
 
-- The browser's back button works correctly.
-- Managers can share a link to a filtered task list with others.
-- CSV exports use the same filters as the tasks currently shown on the screen.
-- My Tasks can reuse the same page with `assignee=me` applied automatically.
+
+### Decision 14 — Use CSS bars instead of a chart library
+
+**Chose:** Build the status and assignee breakdowns as horizontal bars and the 8-week chart as vertical bars using simple `<div>` elements. Bar width or height depends on the largest value. Each bar shows its number, and clicking a row opens the task list with the matching filter.
+
+**Rejected:** Using Recharts or Chart.js.
+
+**Why:** These charts are simple and have at most 8 bars each. CSS bars are easy to build and explain, add no extra dependency, and keep numbers readable as text.
